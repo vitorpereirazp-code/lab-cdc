@@ -12,3 +12,4 @@ ALTER TABLE loja REPLICA IDENTITY FULL;
 
 -- publicação: quais tabelas entram no fluxo de CDC
 CREATE PUBLICATION pub_lab FOR TABLE loja;
+SELECT pg_create_logical_replication_slot('slot_lab', 'test_decoding');
