@@ -1,6 +1,8 @@
 # Sobe o Airflow em modo standalone: servidor web, scheduler e processador de DAGs
 # num container só. Bom para laboratório; em produção, cada um roda separado.
 #
+# Antes, suba o Postgres (cd infra; docker compose up -d): ele cria a rede infra_default.
+#
 #   cd airflow
 #   docker compose up -d --build
 #   abra http://localhost:8080
@@ -23,11 +25,11 @@ services:
       PYTHONPATH: /opt/lab-cdc/src
       LAB_CDC_SLOT: slot_lab
       LAB_CDC_BUCKET: lab-cdc-vitor-2026
-      # --- Postgres do Windows, visto de dentro do container ---
-      PGHOST: host.docker.internal
+      # --- Postgres do infra/, encontrado pelo nome do serviço na rede infra_default ---
+      PGHOST: postgres
       PGPORT: "5432"
-      PGUSER: postgres
-      PGDATABASE: postgres
+      PGUSER: lab
+      PGDATABASE: origem
       # --- AWS: usa o mesmo perfil do seu PC, lido da pasta .aws montada abaixo ---
       AWS_PROFILE: lab-cdc
     volumes:
@@ -35,5 +37,12 @@ services:
       - ../src:/opt/lab-cdc/src:ro                    # o código do lab_cdc, só leitura
       - ${USERPROFILE:-~}/.aws:/home/airflow/.aws:ro  # credenciais AWS, só leitura
       - estado:/opt/airflow/estado                    # banco interno do Airflow
+    networks:
+      - infra_default   # a mesma rede do Postgres
+
 volumes:
   estado:
+
+networks:
+  infra_default:
+    external: true      # já existe: criada pelo docker compose do infra/
